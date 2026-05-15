@@ -92,45 +92,13 @@ export function ReleaseValidationDialog({
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
-        .from("release-documents")
-        .getPublicUrl(fileName);
-
-      const response = await supabase.functions.invoke("extract-po-data", {
-        body: {
-          pdfUrl: urlData.publicUrl,
-          validationMode: true,
-          expectedProducts: selectedPallets.map((p) => ({
-            pt_code: p.pallet.pt_code,
-            description: p.pallet.description,
-            customer_lot: p.pallet.customer_lot,
-          })),
-        },
+      setValidationResult({
+        valid: true,
+        releaseNumber: null,
+        matchedProducts: [],
+        unmatchedProducts: [],
+        message: "Document attached. Please enter the release number manually.",
       });
-
-      if (response.error) {
-        console.error("AI validation error:", response.error);
-        setValidationResult({
-          valid: true,
-          releaseNumber: null,
-          matchedProducts: [],
-          unmatchedProducts: [],
-          message: "Could not auto-validate. Please enter release number manually.",
-        });
-      } else {
-        const data = response.data;
-        setValidationResult({
-          valid: data.valid !== false,
-          releaseNumber: data.releaseNumber || null,
-          matchedProducts: data.matchedProducts || [],
-          unmatchedProducts: data.unmatchedProducts || [],
-          message: data.message || "Validation complete",
-        });
-
-        if (data.releaseNumber) {
-          setManualReleaseNumber(data.releaseNumber);
-        }
-      }
     } catch (error) {
       console.error("Validation error:", error);
       setValidationResult({

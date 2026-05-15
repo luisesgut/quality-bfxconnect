@@ -10,7 +10,32 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.1"
+    PostgrestVersion: "14.5"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -441,7 +466,6 @@ export type Database = {
           id: string
           is_virtual: boolean
           linked_real_pallet_id: string | null
-          location: string | null
           net_weight: number | null
           pallet_type: string | null
           pieces: number | null
@@ -463,7 +487,6 @@ export type Database = {
           id?: string
           is_virtual?: boolean
           linked_real_pallet_id?: string | null
-          location?: string | null
           net_weight?: number | null
           pallet_type?: string | null
           pieces?: number | null
@@ -485,7 +508,6 @@ export type Database = {
           id?: string
           is_virtual?: boolean
           linked_real_pallet_id?: string | null
-          location?: string | null
           net_weight?: number | null
           pallet_type?: string | null
           pieces?: number | null
@@ -1297,11 +1319,15 @@ export type Database = {
           activa: boolean | null
           alto: number | null
           ancho: number | null
+          bfx_spec_url: string | null
+          category: string
+          codigo_producto: string | null
           created_at: string
           customer: string | null
           customer_item: string | null
           customer_tech_spec_url: string | null
           descripcion_caja: string | null
+          descripcion_cliente: string | null
           dp_sales_csr_names: string | null
           empacado_de_producto_por: string | null
           estructura: string | null
@@ -1309,21 +1335,30 @@ export type Database = {
           et_verificada: boolean | null
           fuelle_de_fondo: number | null
           id: string
+          image: string | null
           item_description: string | null
           item_type: string | null
+          material: string | null
           metros_x_bobina: number | null
           name: string
+          nombre_producto_2: string | null
           paquete_por_caja: number | null
           pc_number: string | null
           pestana_al_alto: number | null
+          pestana_al_ancho: number | null
           pieces_per_pallet: number | null
           piezas_por_paquete: number | null
           piezas_totales_por_caja: number | null
           pisos: number | null
+          print_card: string | null
+          print_card_url: string | null
           product_line: string | null
           pt_code: string | null
           refilado: string | null
+          size: string | null
+          sku: string
           tipo_embalaje: string | null
+          tipo_empaque: string | null
           unidades_en_ancho: number | null
           unidades_en_largo: number | null
           unidades_por_tarima: number | null
@@ -1334,11 +1369,15 @@ export type Database = {
           activa?: boolean | null
           alto?: number | null
           ancho?: number | null
+          bfx_spec_url?: string | null
+          category?: string
+          codigo_producto?: string | null
           created_at?: string
           customer?: string | null
           customer_item?: string | null
           customer_tech_spec_url?: string | null
           descripcion_caja?: string | null
+          descripcion_cliente?: string | null
           dp_sales_csr_names?: string | null
           empacado_de_producto_por?: string | null
           estructura?: string | null
@@ -1346,21 +1385,30 @@ export type Database = {
           et_verificada?: boolean | null
           fuelle_de_fondo?: number | null
           id?: string
+          image?: string | null
           item_description?: string | null
           item_type?: string | null
+          material?: string | null
           metros_x_bobina?: number | null
           name: string
+          nombre_producto_2?: string | null
           paquete_por_caja?: number | null
           pc_number?: string | null
           pestana_al_alto?: number | null
+          pestana_al_ancho?: number | null
           pieces_per_pallet?: number | null
           piezas_por_paquete?: number | null
           piezas_totales_por_caja?: number | null
           pisos?: number | null
+          print_card?: string | null
+          print_card_url?: string | null
           product_line?: string | null
           pt_code?: string | null
           refilado?: string | null
+          size?: string | null
+          sku: string
           tipo_embalaje?: string | null
+          tipo_empaque?: string | null
           unidades_en_ancho?: number | null
           unidades_en_largo?: number | null
           unidades_por_tarima?: number | null
@@ -1371,11 +1419,15 @@ export type Database = {
           activa?: boolean | null
           alto?: number | null
           ancho?: number | null
+          bfx_spec_url?: string | null
+          category?: string
+          codigo_producto?: string | null
           created_at?: string
           customer?: string | null
           customer_item?: string | null
           customer_tech_spec_url?: string | null
           descripcion_caja?: string | null
+          descripcion_cliente?: string | null
           dp_sales_csr_names?: string | null
           empacado_de_producto_por?: string | null
           estructura?: string | null
@@ -1383,21 +1435,30 @@ export type Database = {
           et_verificada?: boolean | null
           fuelle_de_fondo?: number | null
           id?: string
+          image?: string | null
           item_description?: string | null
           item_type?: string | null
+          material?: string | null
           metros_x_bobina?: number | null
           name?: string
+          nombre_producto_2?: string | null
           paquete_por_caja?: number | null
           pc_number?: string | null
           pestana_al_alto?: number | null
+          pestana_al_ancho?: number | null
           pieces_per_pallet?: number | null
           piezas_por_paquete?: number | null
           piezas_totales_por_caja?: number | null
           pisos?: number | null
+          print_card?: string | null
+          print_card_url?: string | null
           product_line?: string | null
           pt_code?: string | null
           refilado?: string | null
+          size?: string | null
+          sku?: string
           tipo_embalaje?: string | null
+          tipo_empaque?: string | null
           unidades_en_ancho?: number | null
           unidades_en_largo?: number | null
           unidades_por_tarima?: number | null
@@ -1975,7 +2036,6 @@ export type Database = {
           fecha: string | null
           gross_weight: number | null
           id: string
-          location: string | null
           net_weight: number | null
           pallet_type: string | null
           pieces: number | null
@@ -1993,7 +2053,6 @@ export type Database = {
           fecha?: string | null
           gross_weight?: number | null
           id?: string
-          location?: string | null
           net_weight?: number | null
           pallet_type?: string | null
           pieces?: number | null
@@ -2011,7 +2070,6 @@ export type Database = {
           fecha?: string | null
           gross_weight?: number | null
           id?: string
-          location?: string | null
           net_weight?: number | null
           pallet_type?: string | null
           pieces?: number | null
@@ -2022,102 +2080,6 @@ export type Database = {
           synced_at?: string | null
           traceability?: string | null
           unit?: string | null
-        }
-        Relationships: []
-      }
-      sap_orders: {
-        Row: {
-          cantidad: number | null
-          cantidad_enviada: number | null
-          cantidad_solicitada: number | null
-          clave_unidad: string | null
-          cliente: string | null
-          costo: string | null
-          customer: string | null
-          detalles_almacen: Json | null
-          detalles_almacen_total: Json | null
-          dias_restantes: number | null
-          entregado: number | null
-          estado_tiempo: string | null
-          fecha_documento: string | null
-          fecha_vencimiento: string | null
-          frgn_name: string | null
-          id: string
-          item_number: string | null
-          pedido: number | null
-          po_number: string | null
-          precio: number | null
-          producto: string | null
-          pt_code: string | null
-          synced_at: string | null
-          tipo_empaque: string | null
-          u_imp_rl: string | null
-          unidad: string | null
-          validado: string | null
-          value: number | null
-          vendedor: string | null
-        }
-        Insert: {
-          cantidad?: number | null
-          cantidad_enviada?: number | null
-          cantidad_solicitada?: number | null
-          clave_unidad?: string | null
-          cliente?: string | null
-          costo?: string | null
-          customer?: string | null
-          detalles_almacen?: Json | null
-          detalles_almacen_total?: Json | null
-          dias_restantes?: number | null
-          entregado?: number | null
-          estado_tiempo?: string | null
-          fecha_documento?: string | null
-          fecha_vencimiento?: string | null
-          frgn_name?: string | null
-          id?: string
-          item_number?: string | null
-          pedido?: number | null
-          po_number?: string | null
-          precio?: number | null
-          producto?: string | null
-          pt_code?: string | null
-          synced_at?: string | null
-          tipo_empaque?: string | null
-          u_imp_rl?: string | null
-          unidad?: string | null
-          validado?: string | null
-          value?: number | null
-          vendedor?: string | null
-        }
-        Update: {
-          cantidad?: number | null
-          cantidad_enviada?: number | null
-          cantidad_solicitada?: number | null
-          clave_unidad?: string | null
-          cliente?: string | null
-          costo?: string | null
-          customer?: string | null
-          detalles_almacen?: Json | null
-          detalles_almacen_total?: Json | null
-          dias_restantes?: number | null
-          entregado?: number | null
-          estado_tiempo?: string | null
-          fecha_documento?: string | null
-          fecha_vencimiento?: string | null
-          frgn_name?: string | null
-          id?: string
-          item_number?: string | null
-          pedido?: number | null
-          po_number?: string | null
-          precio?: number | null
-          producto?: string | null
-          pt_code?: string | null
-          synced_at?: string | null
-          tipo_empaque?: string | null
-          u_imp_rl?: string | null
-          unidad?: string | null
-          validado?: string | null
-          value?: number | null
-          vendedor?: string | null
         }
         Relationships: []
       }
@@ -2404,19 +2366,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      close_orphan_purchase_orders: { Args: never; Returns: number }
-      close_purchase_orders_by_ids: {
-        Args: { order_ids: string[] }
-        Returns: number
-      }
-      get_accepted_purchase_orders: {
-        Args: never
-        Returns: {
-          id: string
-          po_number: string
-          sales_order_number: string
-        }[]
-      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -2425,8 +2374,6 @@ export type Database = {
         Returns: boolean
       }
       is_internal_user: { Args: { _user_id: string }; Returns: boolean }
-      sync_sap_inventory: { Args: { payload: Json }; Returns: Json }
-      sync_sap_orders: { Args: { payload: Json }; Returns: Json }
     }
     Enums: {
       app_role: "admin" | "user"
@@ -2628,6 +2575,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       app_role: ["admin", "user"],

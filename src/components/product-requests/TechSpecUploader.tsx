@@ -1,74 +1,18 @@
 import { useState, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
-import { Badge } from "@/components/ui/badge";
-import { Upload, FileText, X, Sparkles, Loader2, CheckCircle, AlertCircle } from "lucide-react";
+import { Upload, FileText, X, CheckCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { ProductLine } from "./ProductLineSelector";
-
-interface ExtractedData {
-  product_name?: string;
-  customer?: string;
-  item_id_code?: string;
-  customer_item_code?: string;
-  width_inches?: number;
-  length_inches?: number;
-  gusset_inches?: number;
-  zipper_inches?: number;
-  lip_front_inches?: number;
-  lip_back_inches?: number;
-  flip_size_inches?: number;
-  width_cm?: number;
-  length_cm?: number;
-  gusset_cm?: number;
-  zipper_cm?: number;
-  lip_front_cm?: number;
-  lip_back_cm?: number;
-  flip_size_cm?: number;
-  thickness_value?: number;
-  thickness_unit?: "gauge" | "microns";
-  film_type?: string;
-  seal_type?: string;
-  extrusion_type?: string;
-  clarity_grade?: string;
-  vents_count?: number;
-  vent_size?: string;
-  vents_across?: number;
-  vents_down?: number;
-  wicket_size?: string;
-  wicket_hole?: string;
-  bags_per_wicket?: number;
-  bags_per_case?: number;
-  cases_per_pallet?: number;
-  pallet_size?: string;
-  box_color?: string;
-  pms_colors?: string[];
-  eye_mark?: string;
-  upc_number?: string;
-  language?: string;
-  country_of_origin?: string;
-  notes?: string;
-}
 
 interface TechSpecUploaderProps {
-  productLine: ProductLine;
   onFileChange: (file: File | null) => void;
-  onDataExtracted: (data: ExtractedData) => void;
   file: File | null;
 }
 
 export function TechSpecUploader({ 
-  productLine, 
   onFileChange, 
-  onDataExtracted,
   file 
 }: TechSpecUploaderProps) {
   const [isDragging, setIsDragging] = useState(false);
-  const [extracting, setExtracting] = useState(false);
-  const [extractionProgress, setExtractionProgress] = useState(0);
-  const [extractionStatus, setExtractionStatus] = useState<"idle" | "success" | "error">("idle");
-  const [extractionError, setExtractionError] = useState<string | null>(null);
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -86,7 +30,6 @@ export function TechSpecUploader({
     const droppedFile = e.dataTransfer.files[0];
     if (droppedFile && isValidFile(droppedFile)) {
       onFileChange(droppedFile);
-      setExtractionStatus("idle");
     }
   }, [onFileChange]);
 
@@ -94,7 +37,6 @@ export function TechSpecUploader({
     const selectedFile = e.target.files?.[0];
     if (selectedFile && isValidFile(selectedFile)) {
       onFileChange(selectedFile);
-      setExtractionStatus("idle");
     }
   };
 
@@ -106,61 +48,6 @@ export function TechSpecUploader({
 
   const removeFile = () => {
     onFileChange(null);
-    setExtractionStatus("idle");
-    setExtractionError(null);
-  };
-
-  const extractData = async () => {
-    if (!file) return;
-
-    setExtracting(true);
-    setExtractionProgress(0);
-    setExtractionError(null);
-    setExtractionStatus("idle");
-
-    try {
-      // Simulate progress
-      const progressInterval = setInterval(() => {
-        setExtractionProgress(prev => Math.min(prev + 10, 90));
-      }, 300);
-
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("productLine", productLine);
-
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/extract-product-specs`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-          },
-          body: formData,
-        }
-      );
-
-      clearInterval(progressInterval);
-      setExtractionProgress(100);
-
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(result.error || "Failed to extract data");
-      }
-
-      if (result.success && result.data) {
-        onDataExtracted(result.data);
-        setExtractionStatus("success");
-      } else {
-        throw new Error("No data extracted");
-      }
-    } catch (error) {
-      console.error("Extraction error:", error);
-      setExtractionError(error instanceof Error ? error.message : "Extraction failed");
-      setExtractionStatus("error");
-    } finally {
-      setExtracting(false);
-    }
   };
 
   return (
@@ -213,45 +100,18 @@ export function TechSpecUploader({
               </Button>
             </div>
 
-            {/* Extraction UI */}
-            {extracting ? (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  <span className="text-sm">Extracting specifications with AI...</span>
-                </div>
-                <Progress value={extractionProgress} />
-              </div>
-            ) : extractionStatus === "success" ? (
-              <div className="flex items-center gap-2 text-green-600">
-                <CheckCircle className="h-5 w-5" />
-                <span>Data extracted successfully! Form fields have been populated.</span>
-              </div>
-            ) : extractionStatus === "error" ? (
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 text-destructive">
-                  <AlertCircle className="h-5 w-5" />
-                  <span>{extractionError || "Extraction failed"}</span>
-                </div>
-                <Button variant="outline" size="sm" onClick={extractData}>
-                  Try Again
-                </Button>
-              </div>
-            ) : (
-              <Button onClick={extractData} className="w-full gap-2">
-                <Sparkles className="h-4 w-4" />
-                Extract Data with AI
-              </Button>
-            )}
+            <div className="flex items-center gap-2 text-green-600">
+              <CheckCircle className="h-5 w-5" />
+              <span>File attached. Fill the specification fields manually.</span>
+            </div>
           </div>
         )}
       </div>
 
       {/* Help text */}
       <p className="text-xs text-muted-foreground">
-        Upload the customer's Technical Data Sheet (TDS/FT). Our AI will extract measurements 
-        and specifications to pre-fill the form. All measurements will be captured in inches 
-        and automatically converted to centimeters.
+        Upload the customer's Technical Data Sheet (TDS/FT) as a reference. Enter measurements
+        and specifications manually in the form.
       </p>
     </div>
   );

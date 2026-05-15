@@ -1,10 +1,4 @@
-project_id = "heevwrvyglhhydyinkol"
-
-[functions.extract-po-data]
-verify_jwt = false
-
-[functions.extract-product-specs]
-verify_jwt = false
+project_id = "lnlrxgnalqdcgzmrgozy"
 
 [functions.invite-user]
 verify_jwt = false

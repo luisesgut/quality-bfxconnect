@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { ArrowLeft, Package, Plus, Minus, Flame, Calendar, Info, DollarSign, Search, Upload, FileText, X, Loader2, Clock, Sparkles, Check, AlertCircle, ExternalLink } from "lucide-react";
+import { ArrowLeft, Package, Plus, Minus, Flame, Calendar, Info, DollarSign, Search, Upload, FileText, X, Loader2, Clock, ExternalLink } from "lucide-react";
 import { openStorageFile } from "@/hooks/useOpenStorageFile";
 import { MainLayout } from "@/components/layout/MainLayout";
 import { Button } from "@/components/ui/button";
@@ -38,18 +38,6 @@ interface Product {
   customer_tech_spec_url: string | null;
 }
 
-interface ExtractedPOData {
-  po_number?: string;
-  po_date?: string;
-  requested_delivery_date?: string;
-  product_code?: string;
-  item_id_code?: string;
-  quantity?: number;
-  unit_price?: number;
-  total_price?: number;
-  notes?: string;
-}
-
 export default function CreateOrder() {
   const navigate = useNavigate();
   const { t } = useLanguage();
@@ -60,9 +48,6 @@ export default function CreateOrder() {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [extractingData, setExtractingData] = useState(false);
-  const [extractedData, setExtractedData] = useState<ExtractedPOData | null>(null);
-  const [matchedProductName, setMatchedProductName] = useState<string | null>(null);
   const [poNumber, setPoNumber] = useState("");
   const [poNumberError, setPoNumberError] = useState<string | null>(null);
   const [checkingPoNumber, setCheckingPoNumber] = useState(false);
@@ -158,115 +143,11 @@ export default function CreateOrder() {
     }
 
     setUploadedFile(file);
-    toast.success('PDF attached successfully!');
-    
-    // Auto-extract data from PDF
-    await extractPOData(file);
-  };
-
-  const extractPOData = async (file: File) => {
-    setExtractingData(true);
-    
-    try {
-      // Convert file to base64
-      const arrayBuffer = await file.arrayBuffer();
-      const base64 = btoa(
-        new Uint8Array(arrayBuffer).reduce(
-          (data, byte) => data + String.fromCharCode(byte),
-          ''
-        )
-      );
-
-      const { data, error } = await supabase.functions.invoke('extract-po-data', {
-        body: { pdfBase64: base64 }
-      });
-
-      if (error) {
-        console.error('Error extracting PO data:', error);
-        toast.error('Could not auto-fill from PDF');
-        return;
-      }
-
-      if (data?.success && data?.data) {
-        const extracted: ExtractedPOData = data.data;
-        
-        // Store extracted data for preview
-        setExtractedData(extracted);
-        
-        // Fill in the form fields
-        if (extracted.po_number) {
-          setPoNumber(extracted.po_number);
-        }
-        if (extracted.po_date) {
-          setPoDate(extracted.po_date);
-        }
-        if (extracted.requested_delivery_date) {
-          setRequestedDate(extracted.requested_delivery_date);
-        }
-        if (extracted.quantity) {
-          setQuantity(extracted.quantity);
-          setQuantityInput(extracted.quantity.toLocaleString());
-        }
-        if (extracted.unit_price) {
-          setPricePerThousand(extracted.unit_price);
-        }
-        if (extracted.notes) {
-          setNotes(extracted.notes);
-        }
-        
-        // Try to match product by code - search customer_item, sku, and item_description
-        // Prioritize item_id_code (e.g., "62036-11/61494-16NZ") over product_code
-        const codesToMatch = [extracted.item_id_code, extracted.product_code].filter(Boolean);
-        let foundProductName: string | null = null;
-        
-        if (codesToMatch.length > 0 && products.length > 0) {
-          let matchedProduct = null;
-          
-          for (const code of codesToMatch) {
-            if (!code || matchedProduct) continue;
-            const searchCode = code.toLowerCase();
-            
-            matchedProduct = products.find(p => {
-              const customerItem = p.customer_item?.toLowerCase() || '';
-              const description = p.item_description?.toLowerCase() || '';
-              
-              return (
-                // Match against customer_item (most reliable)
-                customerItem.includes(searchCode) ||
-                searchCode.includes(customerItem) ||
-                // Match against item_description
-                description.includes(searchCode) ||
-                searchCode.includes(description)
-              );
-            });
-          }
-          
-          if (matchedProduct) {
-            setSelectedProductId(matchedProduct.id);
-            foundProductName = [matchedProduct.customer_item, matchedProduct.item_description].filter(Boolean).join(' - ') || matchedProduct.name;
-          }
-        }
-        
-        setMatchedProductName(foundProductName);
-        
-        toast.success('Form auto-filled from PDF!', {
-          description: `PO #${extracted.po_number || 'extracted'} - ${extracted.quantity?.toLocaleString() || 'N/A'} units`
-        });
-      } else {
-        toast.error(data?.error || 'Could not extract data from PDF');
-      }
-    } catch (err) {
-      console.error('Error extracting PO data:', err);
-      toast.error('Failed to process PDF');
-    } finally {
-      setExtractingData(false);
-    }
+    toast.success('PDF attached successfully. Fill the PO fields manually.');
   };
 
   const removeUploadedFile = () => {
     setUploadedFile(null);
-    setExtractedData(null);
-    setMatchedProductName(null);
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -392,11 +273,11 @@ export default function CreateOrder() {
           {/* PDF Upload Section */}
           <div className="rounded-xl border border-dashed border-accent/50 bg-gradient-to-br from-accent/5 to-accent/10 p-6 shadow-card animate-slide-up">
             <h2 className="flex items-center gap-2 text-lg font-semibold text-card-foreground mb-4">
-              <Sparkles className="h-5 w-5 text-accent" />
-              AI-Powered Auto-Fill
+              <Upload className="h-5 w-5 text-accent" />
+              Attach PO PDF
             </h2>
             <p className="text-sm text-muted-foreground mb-4">
-              Upload your PO PDF and we'll automatically extract the information
+              Upload the customer PO as a reference document. Enter the PO details manually below.
             </p>
             
             <input
@@ -405,7 +286,6 @@ export default function CreateOrder() {
               accept=".pdf"
               onChange={handlePdfUpload}
               className="hidden"
-              disabled={extractingData}
             />
             
             <div className="flex items-center gap-4">
@@ -415,110 +295,28 @@ export default function CreateOrder() {
                   variant="outline"
                   onClick={() => fileInputRef.current?.click()}
                   className="gap-2"
-                  disabled={extractingData}
                 >
                   <Upload className="h-4 w-4" />
                   Upload PO PDF
                 </Button>
               ) : (
                 <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2">
-                  {extractingData ? (
-                    <Loader2 className="h-4 w-4 text-accent animate-spin" />
-                  ) : (
-                    <FileText className="h-4 w-4 text-accent" />
-                  )}
+                  <FileText className="h-4 w-4 text-accent" />
                   <span className="text-sm text-card-foreground">
-                    {extractingData ? 'Extracting data...' : uploadedFile.name}
+                    {uploadedFile.name}
                   </span>
-                  {!extractingData && (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 ml-2"
-                      onClick={removeUploadedFile}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 ml-2"
+                    onClick={removeUploadedFile}
+                  >
+                    <X className="h-4 w-4" />
+                  </Button>
                 </div>
-              )}
-              {uploadedFile && !extractingData && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => extractPOData(uploadedFile)}
-                  className="gap-2 text-accent hover:text-accent"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  Re-extract
-                </Button>
               )}
             </div>
-            
-            {/* Extracted Data Preview */}
-            {extractedData && (
-              <div className="mt-4 rounded-lg border border-accent/30 bg-accent/5 p-4">
-                <h3 className="flex items-center gap-2 text-sm font-medium text-card-foreground mb-3">
-                  <Check className="h-4 w-4 text-green-500" />
-                  Extracted Data
-                </h3>
-                <div className="grid gap-2 text-sm">
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">PO Number:</span>
-                      <span className="font-medium text-card-foreground">{extractedData.po_number || '-'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">PO Date:</span>
-                      <span className="font-medium text-card-foreground">{extractedData.po_date || '-'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Quantity:</span>
-                      <span className="font-medium text-card-foreground">{extractedData.quantity?.toLocaleString() || '-'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Delivery Date:</span>
-                      <span className="font-medium text-card-foreground">{extractedData.requested_delivery_date || '-'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Unit Price:</span>
-                      <span className="font-medium text-card-foreground">{extractedData.unit_price ? `$${extractedData.unit_price}` : '-'}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Total:</span>
-                      <span className="font-medium text-card-foreground">{extractedData.total_price ? `$${extractedData.total_price.toLocaleString()}` : '-'}</span>
-                    </div>
-                  </div>
-                  
-                  {(extractedData.item_id_code || extractedData.product_code) && (
-                    <div className="mt-2 pt-2 border-t border-accent/20">
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Product Code:</span>
-                        <span className="font-medium text-card-foreground text-right truncate max-w-[200px]" title={extractedData.item_id_code || extractedData.product_code}>
-                          {extractedData.item_id_code || extractedData.product_code}
-                        </span>
-                      </div>
-                      <div className="flex justify-between mt-1">
-                        <span className="text-muted-foreground">Matched Product:</span>
-                        {matchedProductName ? (
-                          <span className="font-medium text-green-600 text-right truncate max-w-[200px]" title={matchedProductName}>
-                            {matchedProductName}
-                          </span>
-                        ) : (
-                          <span className="flex items-center gap-1 text-amber-600">
-                            <AlertCircle className="h-3 w-3" />
-                            No match found
-                          </span>
-                        )}
-                      </div>
-                      
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
           </div>
 
           {/* PO Information */}
